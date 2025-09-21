@@ -1,0 +1,100 @@
+import type { TagWithCategory } from '@/types/tag.types'
+import React, { useEffect, useRef } from 'react'
+import TagSelectItem from '@/components/TagSelectItem'
+import { Card } from '@/components/ui/card'
+import { getElementPosition } from '@/utils/helpers'
+
+interface TagSelectProps {
+	tags: TagWithCategory[]
+	targetInput: HTMLInputElement | HTMLTextAreaElement
+	onTagClick: (tag: TagWithCategory) => void
+	onHide: () => void
+}
+
+const TagSelect: React.FC<TagSelectProps> = ({
+	tags,
+	targetInput,
+	onTagClick,
+	onHide,
+}) => {
+	const containerRef = useRef<HTMLDivElement>(null)
+
+	useEffect(() => {
+		const updatePosition = () => {
+			if (!containerRef.current || !targetInput) return
+
+			const position = getElementPosition(targetInput)
+			const container = containerRef.current
+
+			container.style.position = 'absolute'
+			container.style.top = `${position.top + 4}px`
+			container.style.left = `${position.left}px`
+			container.style.zIndex = '999999'
+		}
+
+		updatePosition()
+
+		const handleScroll = () => updatePosition()
+		const handleResize = () => updatePosition()
+
+		window.addEventListener('scroll', handleScroll, { passive: true })
+		window.addEventListener('resize', handleResize, { passive: true })
+
+		return () => {
+			window.removeEventListener('scroll', handleScroll)
+			window.removeEventListener('resize', handleResize)
+		}
+	}, [targetInput])
+
+	useEffect(() => {
+		const handleClickOutside = (e: MouseEvent) => {
+			// 防止与输入框的click/focus事件冲突
+			const target = e.target as HTMLElement
+
+			// 如果点击的是targetInput，不隐藏（因为会重新显示）
+			if (target === targetInput) {
+				return
+			}
+
+			// 如果点击的是TagSelect容器内部，不隐藏
+			if (containerRef.current && containerRef.current.contains(target)) {
+				return
+			}
+
+			// 其他情况才隐藏
+			onHide()
+		}
+
+		// 延迟添加监听器，避免与触发显示的事件冲突
+		const timer = setTimeout(() => {
+			document.addEventListener('click', handleClickOutside)
+		}, 0)
+
+		return () => {
+			clearTimeout(timer)
+			document.removeEventListener('click', handleClickOutside)
+		}
+	}, [onHide, targetInput])
+
+	if (tags.length === 0) {
+		return null
+	}
+
+	return (
+		<div ref={containerRef}>
+			<Card className="max-h-60 max-w-96 overflow-y-auto border px-3 py-2 shadow-lg">
+				<div className="flex flex-wrap gap-1">
+					{tags.map(tag => (
+						<TagSelectItem
+							key={tag.id}
+							tag={tag}
+							onClick={() => onTagClick(tag)}
+						/>
+					))}
+				</div>
+			</Card>
+		</div>
+	)
+}
+
+export default TagSelect

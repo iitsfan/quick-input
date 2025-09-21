@@ -1,0 +1,136 @@
+import { ArrowLeft, Plus, Settings } from 'lucide-react'
+import React from 'react'
+import CategoryTabs from '@/components/CategoryTabs'
+import SearchBox from '@/components/SearchBox'
+import SettingsPage from '@/components/SettingsPage'
+import TagList from '@/components/TagList'
+import { Button } from '@/components/ui/button'
+import { useTagStore } from '@/hooks/useTagStore'
+import { handleTagClick } from '@/utils/tagActions'
+
+function App() {
+	const {
+		tags,
+		categories,
+		activeCategory,
+		searchQuery,
+		settings,
+		setSearchQuery,
+		setActiveCategory,
+		addCategory,
+		updateCategory,
+		deleteCategory,
+		addTag,
+		updateTag,
+		deleteTag,
+		updateSettings,
+		getFilteredTags,
+		exportConfiguration,
+		importConfiguration,
+	} = useTagStore()
+
+	const [currentPage, setCurrentPage] = React.useState<'main' | 'settings'>('main')
+	const [defaultSettingsTab, setDefaultSettingsTab] = React.useState<'categories' | 'tags' | 'settings'>('categories')
+
+	const filteredTags = getFilteredTags()
+
+	const goToSettings = (tab: 'categories' | 'tags' | 'settings') => {
+		setDefaultSettingsTab(tab)
+		setCurrentPage('settings')
+	}
+
+	const goToAddCategory = () => goToSettings('categories')
+	const goToAddTag = () => goToSettings('tags')
+
+	return (
+		<div className="bg-background flex h-142 w-94 flex-col">
+			{/* Header */}
+			<div className="bg-background p-4">
+				<div className="flex items-center justify-between">
+					<div>
+						<h1 className="text-foreground text-lg font-semibold">
+							Quick Input
+						</h1>
+						<p className="text-muted-foreground mt-1 text-xs">
+							{currentPage === 'main' ? '快速输入标签管理' : '设置管理'}
+						</p>
+					</div>
+					<Button
+						variant="ghost"
+						size="sm"
+						onClick={() =>
+							setCurrentPage(currentPage === 'main' ? 'settings' : 'main')}
+						className="size-10 p-0"
+						title={currentPage === 'main' ? '设置' : '返回'}
+					>
+						{currentPage === 'main'
+							? (
+									<Settings className="size-5" />
+								)
+							: (
+									<ArrowLeft className="size-5" />
+								)}
+					</Button>
+				</div>
+			</div>
+
+			{currentPage === 'main'
+				? (
+						<>
+							{/* Search Box */}
+							<div className="bg-background px-2 pb-4">
+								<SearchBox
+									value={searchQuery}
+									onChange={setSearchQuery}
+									placeholder="搜索标签名称或内容..."
+								/>
+							</div>
+
+							{/* Tabs */}
+							<CategoryTabs
+								categories={categories}
+								activeCategory={activeCategory}
+								onCategoryChange={setActiveCategory}
+								onAddCategory={goToAddCategory}
+							/>
+
+							{/* Content */}
+							<div className="flex-1 overflow-y-auto p-4">
+								<TagList tags={filteredTags} onTagClick={handleTagClick} />
+							</div>
+
+							{/* Add Tag Button */}
+							<div className="bg-background p-4">
+								<Button
+									onClick={goToAddTag}
+									className="w-full text-sm font-medium"
+									size="lg"
+								>
+									<Plus className="mr-2 size-4" />
+									添加新标签
+								</Button>
+							</div>
+						</>
+					)
+				: (
+						<SettingsPage
+							data={{ categories, tags, settings }}
+							actions={{
+								onAddCategory: addCategory,
+								onUpdateCategory: updateCategory,
+								onDeleteCategory: deleteCategory,
+								onAddTag: addTag,
+								onUpdateTag: updateTag,
+								onDeleteTag: deleteTag,
+								onUpdateSettings: updateSettings,
+								exportConfiguration,
+								importConfiguration,
+							}}
+							defaultTab={defaultSettingsTab}
+						/>
+					)}
+		</div>
+	)
+}
+
+export default App
