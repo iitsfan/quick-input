@@ -1,0 +1,43 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+node_modules
+.output
+stats.html
+stats-*.json
+.wxt
+web-ext.config.ts
+
+# 测试结果和报告
+test-results/
+playwright-report/
+test-results.xml
+
+# Playwright浏览器
+.playwright/
+
+# 测试临时文件
+tests/temp/
+tests/screenshots/
+
+# 测试用户数据目录
+tests/user-data-dir/
+
+# Editor directories and files
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+CLAUDE.md
