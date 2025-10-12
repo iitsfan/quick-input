@@ -7,11 +7,13 @@ import { Select } from '@/components/ui/select'
 import { Textarea } from '@/components/ui/textarea'
 import { useFormValidation } from '@/hooks/useFormValidation'
 import { cn } from '@/lib/utils'
+import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
 
 interface TagFormProps {
 	categories: Category[]
 	tags: Tag[]
 	editingTag: Tag | null
+	presetCategoryId?: string
 	onSubmit: (name: string, content: string, categoryId: string) => void
 	onCancel: () => void
 }
@@ -20,6 +22,7 @@ const TagForm: React.FC<TagFormProps> = ({
 	categories,
 	tags,
 	editingTag,
+	presetCategoryId,
 	onSubmit,
 	onCancel,
 }) => {
@@ -31,13 +34,25 @@ const TagForm: React.FC<TagFormProps> = ({
 	})
 
 	const [tagContent, setTagContent] = React.useState(editingTag?.content || '')
-	const [selectedCategoryId, setSelectedCategoryId] = React.useState(
-		editingTag?.categoryId || '',
-	)
+	const [selectedCategoryId, setSelectedCategoryId] = React.useState(() => {
+		if (editingTag?.categoryId) {
+			return editingTag.categoryId
+		}
+		if (
+			presetCategoryId
+			&& categories.some(cat => cat.id === presetCategoryId && cat.id !== BUILTIN_CATEGORY_IDS.ALL)
+		) {
+			return presetCategoryId
+		}
+		return ''
+	})
 	// 用于强制重新渲染 Select 组件的 key
 	const [, setSelectKey] = React.useState(0)
 
-	const selectableCategories = categories.filter(cat => cat.id !== 'all')
+	const selectableCategories = React.useMemo(
+		() => categories.filter(cat => cat.id !== BUILTIN_CATEGORY_IDS.ALL),
+		[categories],
+	)
 
 	React.useEffect(() => {
 		if (editingTag) {
@@ -48,10 +63,20 @@ const TagForm: React.FC<TagFormProps> = ({
 		else {
 			tagName.reset()
 			setTagContent('')
-			setSelectedCategoryId('')
 			setSelectKey(prev => prev + 1)
 		}
 	}, [editingTag?.id])
+
+	React.useEffect(() => {
+		if (editingTag) return
+
+		const availableCategoryId = presetCategoryId
+			&& selectableCategories.some(cat => cat.id === presetCategoryId)
+			? presetCategoryId
+			: ''
+
+		setSelectedCategoryId(availableCategoryId)
+	}, [editingTag, presetCategoryId, selectableCategories])
 
 	const handleSubmit = () => {
 		if (tagName.isValid && tagContent.trim() && selectedCategoryId) {
