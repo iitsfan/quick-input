@@ -6,6 +6,7 @@ import SettingsPage from '@/components/SettingsPage'
 import TagList from '@/components/TagList'
 import { Button } from '@/components/ui/button'
 import { useTagStore } from '@/hooks/useTagStore'
+import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
 import { handleTagClick } from '@/utils/tagActions'
 
 function App() {
@@ -31,16 +32,35 @@ function App() {
 
 	const [currentPage, setCurrentPage] = React.useState<'main' | 'settings'>('main')
 	const [defaultSettingsTab, setDefaultSettingsTab] = React.useState<'categories' | 'tags' | 'settings'>('categories')
+	const [pendingTagCategoryId, setPendingTagCategoryId] = React.useState<string | null>(null)
 
 	const filteredTags = getFilteredTags()
 
 	const goToSettings = (tab: 'categories' | 'tags' | 'settings') => {
+		if (tab !== 'tags') {
+			setPendingTagCategoryId(null)
+		}
 		setDefaultSettingsTab(tab)
 		setCurrentPage('settings')
 	}
 
 	const goToAddCategory = () => goToSettings('categories')
-	const goToAddTag = () => goToSettings('tags')
+	const goToAddTag = () => {
+		if (activeCategory && activeCategory !== BUILTIN_CATEGORY_IDS.ALL) {
+			setPendingTagCategoryId(activeCategory)
+		}
+		else {
+			setPendingTagCategoryId(null)
+		}
+		goToSettings('tags')
+	}
+
+	const handleTogglePage = () => {
+		if (currentPage === 'settings') {
+			setPendingTagCategoryId(null)
+		}
+		setCurrentPage(currentPage === 'main' ? 'settings' : 'main')
+	}
 
 	return (
 		<div className="bg-background flex h-142 w-94 flex-col">
@@ -58,8 +78,7 @@ function App() {
 					<Button
 						variant="ghost"
 						size="sm"
-						onClick={() =>
-							setCurrentPage(currentPage === 'main' ? 'settings' : 'main')}
+						onClick={handleTogglePage}
 						className="size-10 p-0"
 						title={currentPage === 'main' ? '设置' : '返回'}
 					>
@@ -127,6 +146,7 @@ function App() {
 								importConfiguration,
 							}}
 							defaultTab={defaultSettingsTab}
+							defaultTagCategoryId={pendingTagCategoryId ?? undefined}
 						/>
 					)}
 		</div>

@@ -29,12 +29,14 @@ interface SettingsPageProps {
 	data: SettingsData
 	actions: SettingsActions
 	defaultTab?: 'categories' | 'tags' | 'settings'
+	defaultTagCategoryId?: string
 }
 
 const SettingsPage: React.FC<SettingsPageProps> = ({
 	data,
 	actions,
 	defaultTab = 'categories',
+	defaultTagCategoryId,
 }) => {
 	const [editingCategory, setEditingCategory] = useState<Category | null>(null)
 	const [editingTag, setEditingTag] = useState<Tag | null>(null)
@@ -51,6 +53,13 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 		exportConfiguration,
 		importConfiguration,
 	} = actions
+
+	const resolvedDefaultTagCategoryId = React.useMemo(() => {
+		if (!defaultTagCategoryId) return undefined
+		return categories.some(cat => cat.id === defaultTagCategoryId)
+			? defaultTagCategoryId
+			: undefined
+	}, [defaultTagCategoryId, categories])
 
 	const handleCategorySubmit = (name: string, color: string) => {
 		if (editingCategory) {
@@ -118,6 +127,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 							categories={categories}
 							tags={tags}
 							editingTag={editingTag}
+							presetCategoryId={resolvedDefaultTagCategoryId}
 							onSubmit={handleTagSubmit}
 							onCancel={handleTagCancel}
 						/>
