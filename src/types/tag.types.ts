@@ -80,8 +80,8 @@ export interface TagStore {
 	updateSettings: (updates: Partial<PluginSettings>) => void
 
 	// Export/Import
-	exportConfiguration: () => { tags: Tag[]; categories: Category[] }
-	importConfiguration: (data: { tags: Tag[]; categories: Category[] }) => Promise<void>
+	exportConfiguration: () => { tags: Tag[], categories: Category[] }
+	importConfiguration: (data: { tags: Tag[], categories: Category[] }) => Promise<void>
 }
 
 /**

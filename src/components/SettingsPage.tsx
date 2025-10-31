@@ -21,8 +21,8 @@ interface SettingsActions {
 	onUpdateTag: (id: string, updates: Partial<Tag>) => void
 	onDeleteTag: (id: string) => void
 	onUpdateSettings: (updates: Partial<PluginSettings>) => void
-	exportConfiguration: () => { tags: Tag[]; categories: Category[] }
-	importConfiguration: (data: { tags: Tag[]; categories: Category[] }) => Promise<void>
+	exportConfiguration: () => { tags: Tag[], categories: Category[] }
+	importConfiguration: (data: { tags: Tag[], categories: Category[] }) => Promise<void>
 }
 
 interface SettingsPageProps {

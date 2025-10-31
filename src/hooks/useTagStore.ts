@@ -1,4 +1,4 @@
-import type { PluginSettings, Category, Tag, TagStore } from '@/types/tag.types'
+import type { Category, PluginSettings, Tag, TagStore } from '@/types/tag.types'
 import { nanoid } from 'nanoid'
 import { useCallback, useEffect, useState } from 'react'
 import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
@@ -165,16 +165,16 @@ export const useTagStore = (): TagStore => {
 	}
 
 	// 配置导出/导入
-	const exportConfiguration = (): { tags: Tag[]; categories: Category[] } => {
+	const exportConfiguration = (): { tags: Tag[], categories: Category[] } => {
 		return { tags, categories }
 	}
 
-	const importConfiguration = async (data: { tags: Tag[]; categories: Category[] }): Promise<void> => {
+	const importConfiguration = async (data: { tags: Tag[], categories: Category[] }): Promise<void> => {
 		setTags(data.tags)
 		setCategories(data.categories)
 		await Promise.all([
 			tagsStorage.setValue(data.tags),
-			categoriesStorage.setValue(data.categories)
+			categoriesStorage.setValue(data.categories),
 		])
 	}
 
