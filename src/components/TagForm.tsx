@@ -33,6 +33,8 @@ const TagForm: React.FC<TagFormProps> = ({
 		editingItemId: editingTag?.id,
 	})
 
+	const { setValue: setTagNameValue, reset: resetTagName } = tagName
+
 	const [tagContent, setTagContent] = React.useState(editingTag?.content || '')
 	const [selectedCategoryId, setSelectedCategoryId] = React.useState(() => {
 		if (editingTag?.categoryId) {
@@ -46,7 +48,7 @@ const TagForm: React.FC<TagFormProps> = ({
 		}
 		return ''
 	})
-	// 用于强制重新渲染 Select 组件的 key
+
 	const [, setSelectKey] = React.useState(0)
 
 	const selectableCategories = React.useMemo(
@@ -56,16 +58,16 @@ const TagForm: React.FC<TagFormProps> = ({
 
 	React.useEffect(() => {
 		if (editingTag) {
-			tagName.setValue(editingTag.name)
+			setTagNameValue(editingTag.name)
 			setTagContent(editingTag.content)
 			setSelectedCategoryId(editingTag.categoryId)
 		}
 		else {
-			tagName.reset()
+			resetTagName()
 			setTagContent('')
 			setSelectKey(prev => prev + 1)
 		}
-	}, [editingTag?.id])
+	}, [editingTag, resetTagName, setTagNameValue])
 
 	React.useEffect(() => {
 		if (editingTag) return
@@ -82,7 +84,7 @@ const TagForm: React.FC<TagFormProps> = ({
 		if (tagName.isValid && tagContent.trim() && selectedCategoryId) {
 			onSubmit(tagName.value.trim(), tagContent.trim(), selectedCategoryId)
 			if (!editingTag) {
-				tagName.reset()
+				resetTagName()
 				setTagContent('')
 				setSelectedCategoryId('')
 				setSelectKey(prev => prev + 1)
@@ -130,7 +132,7 @@ const TagForm: React.FC<TagFormProps> = ({
 					/>
 					{tagName.errors.overLimit && (
 						<p className="text-destructive mt-1 text-xs">
-							标签名称不能超过10个字符
+							标签名称不能超过15个字符
 						</p>
 					)}
 					{tagName.errors.duplicate && (

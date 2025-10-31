@@ -29,6 +29,8 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
 		editingCategory?.color || 'bg-blue-500',
 	)
 
+	const { setValue: setCategoryNameValue, reset: resetCategoryName } = categoryName
+
 	const colors = [
 		'bg-blue-500',
 		'bg-green-500',
@@ -42,14 +44,14 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
 
 	React.useEffect(() => {
 		if (editingCategory) {
-			categoryName.setValue(editingCategory.name)
+			setCategoryNameValue(editingCategory.name)
 			setSelectedColor(editingCategory.color || 'bg-blue-500')
 		}
 		else {
-			categoryName.reset()
+			resetCategoryName()
 			setSelectedColor('bg-blue-500')
 		}
-	}, [editingCategory?.id])
+	}, [editingCategory, resetCategoryName, setCategoryNameValue])
 
 	const handleSubmit = () => {
 		if (categoryName.isValid) {
