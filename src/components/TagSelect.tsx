@@ -89,6 +89,10 @@ const TagSelect: React.FC<TagSelectProps> = ({
 					<button
 						type="button"
 						className="hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 inline-flex size-5 items-center justify-center rounded-sm focus:outline-none"
+						onPointerDown={(event) => {
+							// 阻止按钮抢占焦点，避免输入框重新触发 focus
+							event.preventDefault()
+						}}
 						onClick={(event) => {
 							event.stopPropagation()
 							onHide()
