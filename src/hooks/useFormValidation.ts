@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 
 interface UseFormValidationProps {
 	maxLength: number
@@ -43,7 +43,7 @@ export const useFormValidation = ({
 
 	const isValid = value.trim().length > 0 && !isOverLimit && !isDuplicate
 
-	const reset = () => setValue('')
+	const reset = useCallback(() => setValue(''), [])
 
 	return useMemo(() => ({
 		value,
@@ -57,5 +57,5 @@ export const useFormValidation = ({
 			overLimit: isOverLimit,
 			duplicate: isDuplicate,
 		},
-	}), [value, charCount, isOverLimit, isDuplicate, isValid])
+	}), [value, setValue, charCount, isOverLimit, isDuplicate, isValid, reset])
 }
