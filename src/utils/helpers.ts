@@ -1,22 +1,3 @@
-export function isValidInput(
-	element: HTMLElement,
-): element is HTMLInputElement | HTMLTextAreaElement {
-	if (element.tagName !== 'INPUT' && element.tagName !== 'TEXTAREA') {
-		return false
-	}
-
-	const inputElement = element as HTMLInputElement | HTMLTextAreaElement
-
-	const invalidTypes = [
-		'password', 'hidden', 'submit', 'button',
-		'checkbox', 'radio',
-	]
-
-	return !invalidTypes.includes(inputElement.type)
-		&& !inputElement.disabled
-		&& !inputElement.readOnly
-}
-
 export function getElementPosition(element: HTMLElement) {
 	const rect = element.getBoundingClientRect()
 	const scrollTop = window.pageYOffset || document.documentElement.scrollTop

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from 'react'
-import { isValidInput } from '@/utils/helpers'
+import { isQuickInputTarget } from '@/utils/isQuickInputTarget'
 
 interface InputDetectionState {
 	currentInput: HTMLInputElement | HTMLTextAreaElement | null
@@ -17,7 +17,7 @@ export const useInputDetection = () => {
 	}, [])
 
 	const handleInputEvent = useCallback((element: HTMLElement) => {
-		if (isValidInput(element)) {
+		if (isQuickInputTarget(element)) {
 			setState({
 				currentInput: element,
 				isVisible: true,
