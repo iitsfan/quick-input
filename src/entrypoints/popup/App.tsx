@@ -154,25 +154,25 @@ function App() {
 						</>
 					)
 				: (
-					<SettingsPage
-						data={{ categories, tags, settings }}
-						actions={{
-							onAddCategory: addCategory,
-							onUpdateCategory: updateCategory,
-							onDeleteCategory: deleteCategory,
-							onAddTag: addTag,
-							onUpdateTag: updateTag,
-							onDeleteTag: deleteTag,
-							onUpdateSettings: updateSettings,
-							exportConfiguration,
-							importConfiguration,
-						}}
-						defaultTab={defaultSettingsTab}
-						defaultTagCategoryId={pendingTagCategoryId ?? undefined}
-						editingTagId={pendingEditTagId ?? undefined}
-						onEditingTagClear={() => setPendingEditTagId(null)}
-					/>
-				)}
+						<SettingsPage
+							data={{ categories, tags, settings }}
+							actions={{
+								onAddCategory: addCategory,
+								onUpdateCategory: updateCategory,
+								onDeleteCategory: deleteCategory,
+								onAddTag: addTag,
+								onUpdateTag: updateTag,
+								onDeleteTag: deleteTag,
+								onUpdateSettings: updateSettings,
+								exportConfiguration,
+								importConfiguration,
+							}}
+							defaultTab={defaultSettingsTab}
+							defaultTagCategoryId={pendingTagCategoryId ?? undefined}
+							editingTagId={pendingEditTagId ?? undefined}
+							onEditingTagClear={() => setPendingEditTagId(null)}
+						/>
+					)}
 		</div>
 	)
 }

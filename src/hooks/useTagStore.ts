@@ -33,13 +33,9 @@ export const useTagStore = (): TagStore => {
 
 		const hasExplicitOrder = tagList.every(tag => typeof tag.order === 'number')
 
-		let ordered = tagList
-		if (hasExplicitOrder) {
-			ordered = [...tagList].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
-		}
-		else {
-			ordered = [...tagList].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
-		}
+		const ordered = hasExplicitOrder
+			? [...tagList].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+			: [...tagList].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
 
 		let needsReindex = !hasExplicitOrder
 		if (!needsReindex) {
