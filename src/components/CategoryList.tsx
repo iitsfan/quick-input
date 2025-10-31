@@ -3,6 +3,7 @@ import { Edit, Trash2 } from 'lucide-react'
 import React from 'react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
 
 interface CategoryListProps {
 	categories: Category[]
@@ -15,10 +16,10 @@ const CategoryList: React.FC<CategoryListProps> = ({
 	onEdit,
 	onDelete,
 }) => {
-	const selectableCategories = categories.filter(cat => cat.id !== 'all')
+	const selectableCategories = categories.filter(cat => cat.id !== BUILTIN_CATEGORY_IDS.ALL)
 
 	const handleDelete = (categoryId: string) => {
-		if (categoryId !== 'all') {
+		if (categoryId !== BUILTIN_CATEGORY_IDS.ALL) {
 			onDelete(categoryId)
 		}
 	}
