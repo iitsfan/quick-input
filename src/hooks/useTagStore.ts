@@ -12,6 +12,22 @@ export const useTagStore = (): TagStore => {
 	const [searchQuery, setSearchQuery] = useState<string>('')
 	const [isLoaded, setIsLoaded] = useState(false)
 
+	const ensureTagTimestamps = useCallback((tagList: Tag[]): Tag[] => {
+		if (!tagList.length) return tagList
+		const hasLegacyTag = tagList.some(tag => typeof tag.createdAt !== 'number')
+
+		if (!hasLegacyTag) return tagList
+
+		const baseTime = Date.now() - tagList.length
+		const normalizedTags = tagList.map((tag, index) => {
+			if (typeof tag.createdAt === 'number') return tag
+			return { ...tag, createdAt: baseTime + index }
+		})
+
+		tagsStorage.setValue(normalizedTags)
+		return normalizedTags
+	}, [])
+
 	// 初始化数据加载
 	useEffect(() => {
 		const loadData = async () => {
@@ -23,7 +39,7 @@ export const useTagStore = (): TagStore => {
 					stateStorage.getValue(),
 				])
 
-				if (tagsData) setTags(tagsData)
+				if (tagsData) setTags(ensureTagTimestamps(tagsData))
 				if (categoriesData) setCategories(categoriesData)
 				if (settingsData) setSettings(settingsData)
 				if (uiStateData) {
@@ -40,12 +56,12 @@ export const useTagStore = (): TagStore => {
 		}
 
 		loadData()
-	}, [])
+	}, [ensureTagTimestamps])
 
 	// 存储监听 - 保持响应式更新
 	useEffect(() => {
 		const unsubscribers = [
-			tagsStorage.watch(newTags => newTags && setTags(newTags)),
+			tagsStorage.watch(newTags => newTags && setTags(ensureTagTimestamps(newTags))),
 			categoriesStorage.watch(newCategories => newCategories && setCategories(newCategories)),
 			settingsStorage.watch(newSettings => newSettings && setSettings(newSettings)),
 			stateStorage.watch((newState) => {
@@ -57,7 +73,7 @@ export const useTagStore = (): TagStore => {
 		]
 
 		return () => unsubscribers.forEach(unsub => unsub())
-	}, [])
+	}, [ensureTagTimestamps])
 
 	// 分类管理
 	const handleSetActiveCategory = (categoryId: string) => {
@@ -111,6 +127,7 @@ export const useTagStore = (): TagStore => {
 			name: name.trim(),
 			content: content.trim(),
 			categoryId,
+			createdAt: Date.now(),
 		}
 		const updatedTags = [...tags, newTag]
 		setTags(updatedTags)
@@ -154,7 +171,7 @@ export const useTagStore = (): TagStore => {
 			)
 		}
 
-		return filteredTags
+		return [...filteredTags].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
 	}, [tags, activeCategory, searchQuery])
 
 	// 设置管理
@@ -170,10 +187,11 @@ export const useTagStore = (): TagStore => {
 	}
 
 	const importConfiguration = async (data: { tags: Tag[], categories: Category[] }): Promise<void> => {
-		setTags(data.tags)
+		const normalizedTags = ensureTagTimestamps(data.tags)
+		setTags(normalizedTags)
 		setCategories(data.categories)
 		await Promise.all([
-			tagsStorage.setValue(data.tags),
+			tagsStorage.setValue(normalizedTags),
 			categoriesStorage.setValue(data.categories),
 		])
 	}
