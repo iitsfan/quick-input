@@ -17,6 +17,8 @@ export interface Tag {
 	categoryId: string
 	/** Timestamp */
 	createdAt: number
+	/** Manual order index, lower value means higher priority */
+	order?: number
 }
 
 /**
@@ -72,6 +74,7 @@ export interface TagStore {
 	// Tag
 	addTag: (name: string, content: string, categoryId: string) => void
 	updateTag: (id: string, updates: Partial<Tag>) => void
+	reorderTags: (orderedIds: string[]) => void
 	deleteTag: (id: string) => void
 
 	// Search
@@ -105,6 +108,7 @@ export const isTag = (obj: unknown): obj is Tag => {
 		&& typeof (obj as Tag).content === 'string'
 		&& typeof (obj as Tag).categoryId === 'string'
 		&& typeof (obj as Tag).createdAt === 'number'
+		&& ((obj as Tag).order === undefined || typeof (obj as Tag).order === 'number')
 	)
 }
 

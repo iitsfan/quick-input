@@ -1,6 +1,20 @@
 import type { Category, Tag } from '@/types/tag.types'
 import { isCategory, isTag } from '@/types/tag.types'
 
+const isLegacyTag = (tag: unknown): boolean => {
+	if (!tag || typeof tag !== 'object') return false
+
+	const candidate = tag as Record<string, unknown>
+	return (
+		typeof candidate.id === 'string'
+		&& typeof candidate.name === 'string'
+		&& typeof candidate.content === 'string'
+		&& typeof candidate.categoryId === 'string'
+		&& (candidate.createdAt === undefined || typeof candidate.createdAt === 'number')
+		&& (candidate.order === undefined || typeof candidate.order === 'number')
+	)
+}
+
 export interface ExportData {
 	version: string
 	timestamp: string
@@ -36,7 +50,7 @@ export const validateImportData = (data: unknown): data is ExportData => {
 
 	// Validate tags array
 	if (!Array.isArray(dataObj.tags)) return false
-	if (!dataObj.tags.every(isTag)) return false
+	if (!dataObj.tags.every(tag => isTag(tag) || isLegacyTag(tag))) return false
 
 	// Validate categories array
 	if (!Array.isArray(dataObj.categories)) return false
