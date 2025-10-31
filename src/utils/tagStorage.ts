@@ -1,4 +1,4 @@
-import type { PluginSettings, Category, Tag } from '@/types/tag.types'
+import type { Category, PluginSettings, Tag } from '@/types/tag.types'
 import { storage } from 'wxt/utils/storage'
 import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
 
