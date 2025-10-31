@@ -1,6 +1,6 @@
 import type { TagWithCategory } from '@/types/tag.types'
 import { X } from 'lucide-react'
-import React, { useEffect, useRef } from 'react'
+import React, { useEffect, useMemo, useRef, useState } from 'react'
 import TagSelectItem from '@/components/TagSelectItem'
 import { Card } from '@/components/ui/card'
 import { getElementPosition } from '@/utils/helpers'
@@ -19,6 +19,48 @@ const TagSelect: React.FC<TagSelectProps> = ({
 	onHide,
 }) => {
 	const containerRef = useRef<HTMLDivElement>(null)
+	const [searchText, setSearchText] = useState<string>('')
+
+	// 与当前输入框初始内容对齐
+	useEffect(() => {
+		setSearchText(targetInput?.value ?? '')
+	}, [targetInput])
+
+	useEffect(() => {
+		if (!targetInput) return
+
+		const syncSearchText = () => {
+			setSearchText(targetInput.value ?? '')
+		}
+
+		// 监听输入框内容变化，驱动标签智能匹配
+		targetInput.addEventListener('input', syncSearchText)
+		targetInput.addEventListener('change', syncSearchText)
+		targetInput.addEventListener('keyup', syncSearchText)
+
+		return () => {
+			targetInput.removeEventListener('input', syncSearchText)
+			targetInput.removeEventListener('change', syncSearchText)
+			targetInput.removeEventListener('keyup', syncSearchText)
+		}
+	}, [targetInput])
+
+	const filteredTags = useMemo(() => {
+		if (tags.length === 0) return []
+
+		const query = searchText.trim().toLowerCase()
+		if (!query) {
+			return tags
+		}
+
+		const matched = tags.filter((tag) => {
+			const nameMatched = tag.name.toLowerCase().includes(query)
+			const contentMatched = tag.content.toLowerCase().includes(query)
+			return nameMatched || contentMatched
+		})
+
+		return matched.length > 0 ? matched : tags
+	}, [searchText, tags])
 
 	useEffect(() => {
 		const updatePosition = () => {
@@ -103,7 +145,7 @@ const TagSelect: React.FC<TagSelectProps> = ({
 					</button>
 				</div>
 				<div className="flex flex-wrap gap-1">
-					{tags.map(tag => (
+					{filteredTags.map(tag => (
 						<TagSelectItem
 							key={tag.id}
 							tag={tag}
