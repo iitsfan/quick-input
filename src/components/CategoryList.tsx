@@ -1,6 +1,17 @@
 import type { Category } from '@/types/tag.types'
 import { Edit, Trash2 } from 'lucide-react'
 import React from 'react'
+import {
+	AlertDialog,
+	AlertDialogAction,
+	AlertDialogCancel,
+	AlertDialogContent,
+	AlertDialogDescription,
+	AlertDialogFooter,
+	AlertDialogHeader,
+	AlertDialogTitle,
+	AlertDialogTrigger,
+} from '@/components/ui/alert-dialog'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
@@ -51,15 +62,35 @@ const CategoryList: React.FC<CategoryListProps> = ({
 								>
 									<Edit className="size-4" />
 								</Button>
-								<Button
-									variant="ghost"
-									size="sm"
-									onClick={() => handleDelete(category.id)}
-									className="text-destructive size-8 p-0 hover:bg-destructive/10"
-									title="删除分类"
-								>
-									<Trash2 className="size-4" />
-								</Button>
+								<AlertDialog>
+									<AlertDialogTrigger asChild>
+										<Button
+											variant="ghost"
+											size="sm"
+											type="button"
+											className="text-destructive size-8 p-0 hover:bg-destructive/10"
+											title="删除分类"
+										>
+											<Trash2 className="size-4" />
+										</Button>
+									</AlertDialogTrigger>
+									<AlertDialogContent>
+										<AlertDialogHeader>
+											<AlertDialogTitle>确认删除分类</AlertDialogTitle>
+											<AlertDialogDescription>
+												删除后无法恢复「
+												{category.name}
+												」分类下的全部标签，确定继续吗？
+											</AlertDialogDescription>
+										</AlertDialogHeader>
+										<AlertDialogFooter>
+											<AlertDialogCancel>取消</AlertDialogCancel>
+											<AlertDialogAction onClick={() => handleDelete(category.id)}>
+												确认
+											</AlertDialogAction>
+										</AlertDialogFooter>
+									</AlertDialogContent>
+								</AlertDialog>
 							</div>
 						</div>
 					</div>
