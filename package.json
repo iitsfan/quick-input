@@ -39,6 +39,7 @@
 	},
 	"devDependencies": {
 		"@itsfan/eslint-config": "^1.0.2",
+		"@types/chrome": "^0.1.27",
 		"@types/react": "^19.1.13",
 		"@types/react-dom": "^19.1.9",
 		"@vitejs/plugin-react": "^4.7.0",
