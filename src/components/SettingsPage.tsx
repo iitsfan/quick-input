@@ -4,7 +4,6 @@ import CategoryForm from '@/components/CategoryForm'
 import CategoryList from '@/components/CategoryList'
 import SettingsTab from '@/components/SettingsTab'
 import TagForm from '@/components/TagForm'
-import TagList from '@/components/TagList'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs'
 
 interface SettingsData {
@@ -30,6 +29,8 @@ interface SettingsPageProps {
 	actions: SettingsActions
 	defaultTab?: 'categories' | 'tags' | 'settings'
 	defaultTagCategoryId?: string
+	editingTagId?: string
+	onEditingTagClear?: () => void
 }
 
 const SettingsPage: React.FC<SettingsPageProps> = ({
@@ -37,6 +38,8 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 	actions,
 	defaultTab = 'categories',
 	defaultTagCategoryId,
+	editingTagId,
+	onEditingTagClear,
 }) => {
 	const [editingCategory, setEditingCategory] = useState<Category | null>(null)
 	const [editingTag, setEditingTag] = useState<Tag | null>(null)
@@ -48,7 +51,6 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 		onDeleteCategory,
 		onAddTag,
 		onUpdateTag,
-		onDeleteTag,
 		onUpdateSettings,
 		exportConfiguration,
 		importConfiguration,
@@ -83,6 +85,7 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 		if (editingTag) {
 			onUpdateTag(editingTag.id, { name, content, categoryId })
 			setEditingTag(null)
+			onEditingTagClear?.()
 		}
 		else {
 			onAddTag(name, content, categoryId)
@@ -91,11 +94,20 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 
 	const handleTagCancel = () => {
 		setEditingTag(null)
+		onEditingTagClear?.()
 	}
 
-	const handleTagEdit = (tag: Tag) => {
-		setEditingTag(tag)
-	}
+	React.useEffect(() => {
+		if (!editingTagId) {
+			setEditingTag(null)
+			return
+		}
+
+		const targetTag = tags.find(tag => tag.id === editingTagId)
+		if (targetTag) {
+			setEditingTag(targetTag)
+		}
+	}, [editingTagId, tags])
 
 	return (
 		<div className="bg-background flex flex-1 flex-col px-2 pb-4">
@@ -130,13 +142,6 @@ const SettingsPage: React.FC<SettingsPageProps> = ({
 							presetCategoryId={resolvedDefaultTagCategoryId}
 							onSubmit={handleTagSubmit}
 							onCancel={handleTagCancel}
-						/>
-
-						<TagList
-							tags={tags}
-							onEdit={handleTagEdit}
-							onDelete={onDeleteTag}
-							isSettingsView
 						/>
 					</TabsContent>
 

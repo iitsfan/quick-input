@@ -1,3 +1,4 @@
+import type { Tag } from '@/types/tag.types'
 import { ArrowLeft, Plus, Settings } from 'lucide-react'
 import React from 'react'
 import CategoryTabs from '@/components/CategoryTabs'
@@ -33,12 +34,14 @@ function App() {
 	const [currentPage, setCurrentPage] = React.useState<'main' | 'settings'>('main')
 	const [defaultSettingsTab, setDefaultSettingsTab] = React.useState<'categories' | 'tags' | 'settings'>('categories')
 	const [pendingTagCategoryId, setPendingTagCategoryId] = React.useState<string | null>(null)
+	const [pendingEditTagId, setPendingEditTagId] = React.useState<string | null>(null)
 
 	const filteredTags = getFilteredTags()
 
 	const goToSettings = (tab: 'categories' | 'tags' | 'settings') => {
 		if (tab !== 'tags') {
 			setPendingTagCategoryId(null)
+			setPendingEditTagId(null)
 		}
 		setDefaultSettingsTab(tab)
 		setCurrentPage('settings')
@@ -52,12 +55,24 @@ function App() {
 		else {
 			setPendingTagCategoryId(null)
 		}
+		setPendingEditTagId(null)
 		goToSettings('tags')
+	}
+
+	const handleEditTag = (tag: Tag) => {
+		setPendingTagCategoryId(tag.categoryId)
+		setPendingEditTagId(tag.id)
+		goToSettings('tags')
+	}
+
+	const handleDeleteTag = (tagId: string) => {
+		deleteTag(tagId)
 	}
 
 	const handleTogglePage = () => {
 		if (currentPage === 'settings') {
 			setPendingTagCategoryId(null)
+			setPendingEditTagId(null)
 		}
 		setCurrentPage(currentPage === 'main' ? 'settings' : 'main')
 	}
@@ -115,7 +130,12 @@ function App() {
 
 							{/* Content */}
 							<div className="flex-1 overflow-y-auto p-4">
-								<TagList tags={filteredTags} onTagClick={handleTagClick} />
+								<TagList
+									tags={filteredTags}
+									onFill={handleTagClick}
+									onEdit={handleEditTag}
+									onDelete={handleDeleteTag}
+								/>
 							</div>
 
 							{/* Add Tag Button */}
@@ -147,6 +167,8 @@ function App() {
 							}}
 							defaultTab={defaultSettingsTab}
 							defaultTagCategoryId={pendingTagCategoryId ?? undefined}
+							editingTagId={pendingEditTagId ?? undefined}
+							onEditingTagClear={() => setPendingEditTagId(null)}
 						/>
 					)}
 		</div>
