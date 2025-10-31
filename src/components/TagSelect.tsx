@@ -1,4 +1,5 @@
 import type { TagWithCategory } from '@/types/tag.types'
+import { X } from 'lucide-react'
 import React, { useEffect, useRef } from 'react'
 import TagSelectItem from '@/components/TagSelectItem'
 import { Card } from '@/components/ui/card'
@@ -82,7 +83,21 @@ const TagSelect: React.FC<TagSelectProps> = ({
 
 	return (
 		<div ref={containerRef}>
-			<Card className="max-h-60 max-w-96 overflow-y-auto border px-3 py-2 shadow-lg">
+			<Card className="max-h-60 max-w-96 min-w-56 gap-2 overflow-y-auto border px-3 py-2 shadow-lg">
+				<div className="flex items-center justify-between">
+					<span className="text-muted-foreground text-xs font-medium">Quick Input</span>
+					<button
+						type="button"
+						className="hover:bg-muted focus-visible:ring-ring focus-visible:ring-2 inline-flex size-5 items-center justify-center rounded-sm focus:outline-none"
+						onClick={(event) => {
+							event.stopPropagation()
+							onHide()
+						}}
+						aria-label="关闭标签选择"
+					>
+						<X className="text-muted-foreground size-3" strokeWidth={2} />
+					</button>
+				</div>
 				<div className="flex flex-wrap gap-1">
 					{tags.map(tag => (
 						<TagSelectItem
