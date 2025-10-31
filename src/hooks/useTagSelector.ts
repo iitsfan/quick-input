@@ -9,7 +9,9 @@ export const useTagSelector = (
 	const { tags: allTags, categories, settings, isLoaded } = useTagStore()
 
 	const tagsWithCategory: TagWithCategory[] = useMemo(() => {
-		return allTags.map((tag) => {
+		const sortedTags = [...allTags].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+
+		return sortedTags.map((tag) => {
 			const category = categories.find(cat => cat.id === tag.categoryId)
 			return { ...tag, categoryColor: category?.color }
 		})

@@ -15,6 +15,8 @@ export interface Tag {
 	content: string
 	/** Reference to parent category ID */
 	categoryId: string
+	/** Timestamp */
+	createdAt: number
 }
 
 /**
@@ -102,6 +104,7 @@ export const isTag = (obj: unknown): obj is Tag => {
 		&& typeof (obj as Tag).name === 'string'
 		&& typeof (obj as Tag).content === 'string'
 		&& typeof (obj as Tag).categoryId === 'string'
+		&& typeof (obj as Tag).createdAt === 'number'
 	)
 }
 
