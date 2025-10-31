@@ -28,6 +28,45 @@ export const useTagStore = (): TagStore => {
 		return normalizedTags
 	}, [])
 
+	const ensureTagOrder = useCallback((tagList: Tag[]): Tag[] => {
+		if (!tagList.length) return tagList
+
+		const hasExplicitOrder = tagList.every(tag => typeof tag.order === 'number')
+
+		let ordered = tagList
+		if (hasExplicitOrder) {
+			ordered = [...tagList].sort((a, b) => (a.order ?? 0) - (b.order ?? 0))
+		}
+		else {
+			ordered = [...tagList].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+		}
+
+		let needsReindex = !hasExplicitOrder
+		if (!needsReindex) {
+			for (let index = 0; index < ordered.length; index += 1) {
+				if ((ordered[index].order ?? index) !== index) {
+					needsReindex = true
+					break
+				}
+			}
+		}
+
+		if (!needsReindex) {
+			return ordered
+		}
+
+		return ordered.map((tag, index) => (tag.order === index ? tag : { ...tag, order: index }))
+	}, [])
+
+	const applyTagsUpdate = useCallback((updater: (current: Tag[]) => Tag[]) => {
+		setTags((prev) => {
+			const updated = updater(prev)
+			const reindexed = updated.map((tag, index) => (tag.order === index ? tag : { ...tag, order: index }))
+			tagsStorage.setValue(reindexed)
+			return reindexed
+		})
+	}, [])
+
 	// 初始化数据加载
 	useEffect(() => {
 		const loadData = async () => {
@@ -39,7 +78,13 @@ export const useTagStore = (): TagStore => {
 					stateStorage.getValue(),
 				])
 
-				if (tagsData) setTags(ensureTagTimestamps(tagsData))
+				const normalizedTags = tagsData ? ensureTagTimestamps(tagsData) : []
+				const orderedTags = ensureTagOrder(normalizedTags)
+				setTags(orderedTags)
+				if (orderedTags !== normalizedTags) {
+					tagsStorage.setValue(orderedTags)
+				}
+
 				if (categoriesData) setCategories(categoriesData)
 				if (settingsData) setSettings(settingsData)
 				if (uiStateData) {
@@ -56,12 +101,18 @@ export const useTagStore = (): TagStore => {
 		}
 
 		loadData()
-	}, [ensureTagTimestamps])
+	}, [ensureTagTimestamps, ensureTagOrder])
 
 	// 存储监听 - 保持响应式更新
 	useEffect(() => {
 		const unsubscribers = [
-			tagsStorage.watch(newTags => newTags && setTags(ensureTagTimestamps(newTags))),
+			tagsStorage.watch((newTags) => {
+				if (!newTags) return
+
+				const normalized = ensureTagTimestamps(newTags)
+				const ordered = ensureTagOrder(normalized)
+				setTags(ordered)
+			}),
 			categoriesStorage.watch(newCategories => newCategories && setCategories(newCategories)),
 			settingsStorage.watch(newSettings => newSettings && setSettings(newSettings)),
 			stateStorage.watch((newState) => {
@@ -73,7 +124,7 @@ export const useTagStore = (): TagStore => {
 		]
 
 		return () => unsubscribers.forEach(unsub => unsub())
-	}, [ensureTagTimestamps])
+	}, [ensureTagTimestamps, ensureTagOrder])
 
 	// 分类管理
 	const handleSetActiveCategory = (categoryId: string) => {
@@ -108,9 +159,10 @@ export const useTagStore = (): TagStore => {
 		const updatedTags = tags.filter(tag => tag.categoryId !== id)
 
 		setCategories(updatedCategories)
-		setTags(updatedTags)
+		const reindexedTags = updatedTags.map((tag, index) => (tag.order === index ? tag : { ...tag, order: index }))
+		setTags(reindexedTags)
 		categoriesStorage.setValue(updatedCategories)
-		tagsStorage.setValue(updatedTags)
+		tagsStorage.setValue(reindexedTags)
 
 		// 切换到全部分类如果删除的是当前激活分类
 		if (activeCategory === id) {
@@ -128,26 +180,54 @@ export const useTagStore = (): TagStore => {
 			content: content.trim(),
 			categoryId,
 			createdAt: Date.now(),
+			order: 0,
 		}
-		const updatedTags = [...tags, newTag]
-		setTags(updatedTags)
-		tagsStorage.setValue(updatedTags)
+		applyTagsUpdate(prev => [newTag, ...prev])
+
 		return newTag.id
 	}
 
 	const updateTag = (id: string, updates: Partial<Tag>) => {
-		const updatedTags = tags.map(tag =>
+		applyTagsUpdate(prev => prev.map(tag =>
 			tag.id === id ? { ...tag, ...updates } : tag,
-		)
-		setTags(updatedTags)
-		tagsStorage.setValue(updatedTags)
+		))
 	}
 
 	const deleteTag = (id: string) => {
-		const updatedTags = tags.filter(tag => tag.id !== id)
-		setTags(updatedTags)
-		tagsStorage.setValue(updatedTags)
+		applyTagsUpdate(prev => prev.filter(tag => tag.id !== id))
 	}
+
+	const reorderTags = useCallback((orderedIds: string[]) => {
+		if (!orderedIds.length) return
+
+		applyTagsUpdate((prev) => {
+			if (!prev.length) return prev
+
+			const idToTag = new Map(prev.map(tag => [tag.id, tag]))
+			const seen = new Set<string>()
+			const reordered: Tag[] = []
+
+			for (const id of orderedIds) {
+				const tag = idToTag.get(id)
+				if (tag && !seen.has(id)) {
+					reordered.push(tag)
+					seen.add(id)
+				}
+			}
+
+			if (!reordered.length) {
+				return prev
+			}
+
+			for (const tag of prev) {
+				if (!seen.has(tag.id)) {
+					reordered.push(tag)
+				}
+			}
+
+			return reordered
+		})
+	}, [applyTagsUpdate])
 
 	// 搜索
 	const handleSetSearchQuery = (query: string) => {
@@ -171,7 +251,13 @@ export const useTagStore = (): TagStore => {
 			)
 		}
 
-		return [...filteredTags].sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
+		const result = filteredTags === tags ? [...filteredTags] : filteredTags.slice()
+
+		if (activeCategory === BUILTIN_CATEGORY_IDS.ALL) {
+			return result
+		}
+
+		return result.sort((a, b) => (b.createdAt ?? 0) - (a.createdAt ?? 0))
 	}, [tags, activeCategory, searchQuery])
 
 	// 设置管理
@@ -188,10 +274,11 @@ export const useTagStore = (): TagStore => {
 
 	const importConfiguration = async (data: { tags: Tag[], categories: Category[] }): Promise<void> => {
 		const normalizedTags = ensureTagTimestamps(data.tags)
-		setTags(normalizedTags)
+		const orderedTags = ensureTagOrder(normalizedTags)
+		setTags(orderedTags)
 		setCategories(data.categories)
 		await Promise.all([
-			tagsStorage.setValue(normalizedTags),
+			tagsStorage.setValue(orderedTags),
 			categoriesStorage.setValue(data.categories),
 		])
 	}
@@ -209,6 +296,7 @@ export const useTagStore = (): TagStore => {
 		deleteCategory,
 		addTag,
 		updateTag,
+		reorderTags,
 		deleteTag,
 		setSearchQuery: handleSetSearchQuery,
 		getFilteredTags,
