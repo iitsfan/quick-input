@@ -1,6 +1,7 @@
 import type { TagWithCategory } from '@/types/tag.types'
 import React, { useCallback, useEffect, useRef } from 'react'
 import TagSelect from '@/components/TagSelect'
+import { isQuickInputTarget } from '@/utils/isQuickInputTarget'
 
 const App: React.FC = () => {
 	const { currentInput, isVisible, hideSelector } = useInputDetection()
@@ -23,7 +24,7 @@ const App: React.FC = () => {
 		const handleMessage = (message: any, sender: any, sendResponse: any) => {
 			const getTargetInput = (): HTMLInputElement | HTMLTextAreaElement | null => {
 				const input = currentInputRef.current
-				if (input && document.contains(input) && isValidInput(input)) {
+				if (input && document.contains(input) && isQuickInputTarget(input)) {
 					return input
 				}
 				return null
