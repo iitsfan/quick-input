@@ -12,6 +12,25 @@ interface TagSelectProps {
 	onHide: () => void
 }
 
+const BASE_FONT_SIZE = 16
+
+const getRootScale = () => {
+	try {
+		const rootFontSize = Number.parseFloat(
+			getComputedStyle(document.documentElement).fontSize || String(BASE_FONT_SIZE),
+		)
+
+		if (!Number.isFinite(rootFontSize) || rootFontSize <= 0) {
+			return 1
+		}
+
+		return BASE_FONT_SIZE / rootFontSize
+	}
+	catch {
+		return 1
+	}
+}
+
 const TagSelect: React.FC<TagSelectProps> = ({
 	tags,
 	targetInput,
@@ -68,11 +87,14 @@ const TagSelect: React.FC<TagSelectProps> = ({
 
 			const position = getElementPosition(targetInput)
 			const container = containerRef.current
+			const scale = getRootScale()
 
 			container.style.position = 'absolute'
 			container.style.top = `${position.top + 4}px`
 			container.style.left = `${position.left}px`
 			container.style.zIndex = '999999'
+			container.style.transformOrigin = 'top left'
+			container.style.transform = `scale(${scale})`
 		}
 
 		updatePosition()
