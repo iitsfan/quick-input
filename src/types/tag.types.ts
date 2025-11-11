@@ -36,9 +36,13 @@ export interface Category {
 /**
  * Application settings
  */
+export type ThemeMode = 'light' | 'dark' | 'system'
+
 export interface PluginSettings {
 	/** Whether to auto-show tag selector on input focus */
 	autoShowTagSelector: boolean
+	/** Popup 与内容脚本使用的主题模式 */
+	themeMode: ThemeMode
 }
 
 /**

@@ -1,8 +1,9 @@
-import type { TagWithCategory } from '@/types/tag.types'
+import type { TagWithCategory, ThemeMode } from '@/types/tag.types'
 import { X } from 'lucide-react'
 import React, { useEffect, useMemo, useRef, useState } from 'react'
 import TagSelectItem from '@/components/TagSelectItem'
 import { Card } from '@/components/ui/card'
+import { cn } from '@/lib/utils'
 import { getElementPosition } from '@/utils/helpers'
 
 interface TagSelectProps {
@@ -10,6 +11,7 @@ interface TagSelectProps {
 	targetInput: HTMLInputElement | HTMLTextAreaElement
 	onTagClick: (tag: TagWithCategory) => void
 	onHide: () => void
+	appearance?: Extract<ThemeMode, 'light' | 'dark'>
 }
 
 const BASE_FONT_SIZE = 16
@@ -36,9 +38,11 @@ const TagSelect: React.FC<TagSelectProps> = ({
 	targetInput,
 	onTagClick,
 	onHide,
+	appearance = 'light',
 }) => {
 	const containerRef = useRef<HTMLDivElement>(null)
 	const [searchText, setSearchText] = useState<string>('')
+	const isDarkTheme = appearance === 'dark'
 
 	// 与当前输入框初始内容对齐
 	useEffect(() => {
@@ -146,8 +150,12 @@ const TagSelect: React.FC<TagSelectProps> = ({
 	}
 
 	return (
-		<div ref={containerRef}>
-			<Card className="max-h-60 max-w-96 min-w-56 gap-2 overflow-y-auto border px-3 py-2 shadow-lg">
+		<div
+			ref={containerRef}
+			className={cn('qi-tag-select-root', isDarkTheme && 'dark')}
+			data-theme={appearance}
+		>
+			<Card className="max-h-60 max-w-96 min-w-56 gap-2 overflow-y-auto border px-3 py-2 shadow-lg transition-colors">
 				<div className="flex items-center justify-between">
 					<span className="text-muted-foreground text-xs font-medium">Quick Input</span>
 					<button

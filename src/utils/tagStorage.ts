@@ -11,6 +11,7 @@ const DEFAULT_CATEGORIES: Category[] = [
 
 const DEFAULT_SETTINGS: PluginSettings = {
 	autoShowTagSelector: true,
+	themeMode: 'system',
 }
 
 const DEFAULT_UI_STATE = {
