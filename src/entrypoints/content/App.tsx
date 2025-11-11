@@ -1,11 +1,13 @@
 import type { TagWithCategory } from '@/types/tag.types'
 import React, { useCallback, useEffect, useRef } from 'react'
 import TagSelect from '@/components/TagSelect'
+import { useTheme } from '@/hooks/useTheme'
 import { isQuickInputTarget } from '@/utils/isQuickInputTarget'
 
 const App: React.FC = () => {
 	const { currentInput, isVisible, hideSelector } = useInputDetection()
 	const { tags, settings, isLoading, onTagClick, onHide } = useTagSelector(currentInput)
+	const { resolvedTheme } = useTheme(settings.themeMode ?? 'system')
 
 	const currentInputRef = useRef(currentInput)
 	currentInputRef.current = currentInput
@@ -84,6 +86,7 @@ const App: React.FC = () => {
 			targetInput={currentInput}
 			onTagClick={handleTagClick}
 			onHide={handleHide}
+			appearance={resolvedTheme}
 		/>
 	)
 }

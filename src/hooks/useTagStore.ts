@@ -4,10 +4,20 @@ import { useCallback, useEffect, useState } from 'react'
 import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
 import { categoriesStorage, settingsStorage, stateStorage, tagsStorage } from '@/utils/tagStorage'
 
+const DEFAULT_SETTINGS: PluginSettings = {
+	autoShowTagSelector: true,
+	themeMode: 'system',
+}
+
+const withDefaultSettings = (raw?: Partial<PluginSettings> | null): PluginSettings => ({
+	autoShowTagSelector: raw?.autoShowTagSelector ?? DEFAULT_SETTINGS.autoShowTagSelector,
+	themeMode: raw?.themeMode ?? DEFAULT_SETTINGS.themeMode,
+})
+
 export const useTagStore = (): TagStore => {
 	const [tags, setTags] = useState<Tag[]>([])
 	const [categories, setCategories] = useState<Category[]>([])
-	const [settings, setSettings] = useState<PluginSettings>({ autoShowTagSelector: true })
+	const [settings, setSettings] = useState<PluginSettings>(DEFAULT_SETTINGS)
 	const [activeCategory, setActiveCategory] = useState<string>(BUILTIN_CATEGORY_IDS.ALL)
 	const [searchQuery, setSearchQuery] = useState<string>('')
 	const [isLoaded, setIsLoaded] = useState(false)
@@ -82,7 +92,11 @@ export const useTagStore = (): TagStore => {
 				}
 
 				if (categoriesData) setCategories(categoriesData)
-				if (settingsData) setSettings(settingsData)
+				const normalizedSettings = withDefaultSettings(settingsData)
+				setSettings(normalizedSettings)
+				if (!settingsData || settingsData.themeMode === undefined) {
+					settingsStorage.setValue(normalizedSettings)
+				}
 				if (uiStateData) {
 					setActiveCategory(uiStateData.activeCategory)
 					setSearchQuery(uiStateData.searchQuery)
@@ -110,7 +124,10 @@ export const useTagStore = (): TagStore => {
 				setTags(ordered)
 			}),
 			categoriesStorage.watch(newCategories => newCategories && setCategories(newCategories)),
-			settingsStorage.watch(newSettings => newSettings && setSettings(newSettings)),
+			settingsStorage.watch((newSettings) => {
+				if (!newSettings) return
+				setSettings(withDefaultSettings(newSettings))
+			}),
 			stateStorage.watch((newState) => {
 				if (newState) {
 					setActiveCategory(newState.activeCategory)
@@ -258,7 +275,7 @@ export const useTagStore = (): TagStore => {
 
 	// 设置管理
 	const updateSettings = (updates: Partial<PluginSettings>) => {
-		const updatedSettings = { ...settings, ...updates }
+		const updatedSettings = withDefaultSettings({ ...settings, ...updates })
 		setSettings(updatedSettings)
 		settingsStorage.setValue(updatedSettings)
 	}

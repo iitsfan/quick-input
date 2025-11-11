@@ -1,12 +1,15 @@
-import type { Tag } from '@/types/tag.types'
+import type { Tag, ThemeMode } from '@/types/tag.types'
 import { ArrowLeft, Plus, Settings } from 'lucide-react'
 import React from 'react'
 import CategoryTabs from '@/components/CategoryTabs'
 import SearchBox from '@/components/SearchBox'
 import SettingsPage from '@/components/SettingsPage'
 import TagList from '@/components/TagList'
+import ThemeSwitcher from '@/components/ThemeSwitcher'
 import { Button } from '@/components/ui/button'
 import { useTagStore } from '@/hooks/useTagStore'
+import { useTheme } from '@/hooks/useTheme'
+import { cn } from '@/lib/utils'
 import { BUILTIN_CATEGORY_IDS } from '@/types/tag.types'
 import { handleTagClick } from '@/utils/tagActions'
 
@@ -38,6 +41,8 @@ function App() {
 	const [pendingEditTagId, setPendingEditTagId] = React.useState<string | null>(null)
 
 	const filteredTags = getFilteredTags()
+	const { resolvedTheme, isDark } = useTheme(settings.themeMode ?? 'system', { applyToDocument: true })
+	const currentTheme = settings.themeMode ?? 'system'
 
 	const goToSettings = (tab: 'categories' | 'tags' | 'settings') => {
 		if (tab !== 'tags') {
@@ -70,6 +75,10 @@ function App() {
 		deleteTag(tagId)
 	}
 
+	const handleSelectTheme = (mode: ThemeMode) => {
+		updateSettings({ themeMode: mode })
+	}
+
 	const handleTogglePage = () => {
 		if (currentPage === 'settings') {
 			setPendingTagCategoryId(null)
@@ -79,7 +88,10 @@ function App() {
 	}
 
 	return (
-		<div className="bg-background flex h-142 w-94 flex-col">
+		<div
+			className={cn('bg-background flex h-142 w-94 flex-col', isDark && 'dark')}
+			data-theme={resolvedTheme}
+		>
 			{/* Header */}
 			<div className="bg-background p-4">
 				<div className="flex items-center justify-between">
@@ -91,21 +103,24 @@ function App() {
 							{currentPage === 'main' ? '快速输入标签管理' : '设置管理'}
 						</p>
 					</div>
-					<Button
-						variant="ghost"
-						size="sm"
-						onClick={handleTogglePage}
-						className="size-10 p-0"
-						title={currentPage === 'main' ? '设置' : '返回'}
-					>
-						{currentPage === 'main'
-							? (
-									<Settings className="size-5" />
-								)
-							: (
-									<ArrowLeft className="size-5" />
-								)}
-					</Button>
+					<div className="flex items-center">
+						<ThemeSwitcher value={currentTheme} onChange={handleSelectTheme} isDark={isDark} />
+						<Button
+							variant="ghost"
+							size="sm"
+							onClick={handleTogglePage}
+							className="size-10 p-0"
+							title={currentPage === 'main' ? '设置' : '返回'}
+						>
+							{currentPage === 'main'
+								? (
+										<Settings className="size-5" />
+									)
+								: (
+										<ArrowLeft className="size-5" />
+									)}
+						</Button>
+					</div>
 				</div>
 			</div>
 
