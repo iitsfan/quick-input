@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
 import { cn } from '@/lib/utils'
+import { getColorFromClass } from '@/utils/helpers'
 
 interface CategoryFormProps {
 	editingCategory: Category | null
@@ -116,17 +117,19 @@ const CategoryForm: React.FC<CategoryFormProps> = ({
 						{colors.map(color => (
 							<Button
 								key={color}
-								variant="outline"
+								variant="ghost"
 								size="sm"
+								type="button"
 								onClick={() => setSelectedColor(color)}
 								className={cn(
-									'size-6 rounded-full border-2 p-0',
-									color,
+									'focus-visible:ring-ring focus-visible:ring-2 focus-visible:ring-offset-2 size-6 cursor-pointer rounded-full border-2 p-0 transition',
 									selectedColor === color
 										? 'ring-primary ring-2 ring-offset-2'
-										: '',
+										: 'ring-transparent',
 								)}
+								style={{ backgroundColor: getColorFromClass(color) }}
 								title={color.replace('bg-', '').replace('-500', '')}
+								aria-label={`选择${color.replace('bg-', '').replace('-500', '')}颜色`}
 							/>
 						))}
 					</div>
