@@ -1,6 +1,6 @@
-import { itsfan } from '@itsfan/eslint-config'
+import { nafsifan } from '@nafsifan/eslint-config'
 
-export default itsfan(
+export default nafsifan(
 	{
 		ignores: ['./src/components/ui/*'],
 	},
